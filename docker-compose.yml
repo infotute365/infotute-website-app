@@ -43,7 +43,8 @@ services:
   nginx:
     image: nginx:1.27-alpine
     restart: unless-stopped
-    ports: ["${HTTP_PORT:-8080}:80", "${HTTPS_PORT:-8443}:443"]
+    # Bound to localhost by default so only the host reverse proxy can reach it.
+    ports: ["${BIND_ADDR:-127.0.0.1}:${HTTP_PORT:-8080}:80"]
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./nginx/certs:/etc/nginx/certs:ro

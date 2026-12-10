@@ -19,7 +19,8 @@ const {
 } = process.env;
 
 const app = express();
-app.set('trust proxy', 1);
+// Number of reverse proxies in front of the API (host nginx -> container nginx = 2). Needed for correct client IPs / rate limits.
+app.set('trust proxy', Number(process.env.TRUST_PROXY ?? 1));
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: CORS_ORIGIN.split(','), credentials: true }));
 app.use(express.json({ limit: '2mb' }));
