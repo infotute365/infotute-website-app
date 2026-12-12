@@ -7,7 +7,7 @@ import {
   Page, ErpModule, Feature, InstitutionCategory, PricingPlan, Blog, BlogCategory,
   Testimonial, Menu, WebsiteSettings, DemoRequest, ContactRequest,
 } from '../models.js';
-import { cleanHtml } from '../middleware.js';
+import { cleanText } from '../middleware.js';
 
 export const publicRouter = Router();
 const formLimiter = rateLimit({ windowMs: 10 * 60_000, limit: 8, message: { error: 'Too many submissions, try later' } });
@@ -78,7 +78,7 @@ publicRouter.post('/demo-requests', formLimiter, async (req, res) => {
   const parsed = demoSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Please check the form', issues: parsed.error.flatten().fieldErrors });
   const { website, ...d } = parsed.data;
-  const doc = await DemoRequest.create({ ...d, message: cleanHtml(d.message), reference: ref('DEMO'), ip: req.ip });
+  const doc = await DemoRequest.create({ ...d, message: cleanText(d.message), reference: ref('DEMO'), ip: req.ip });
   notifyAdmin(`New demo request ${doc.reference}`, `${d.institutionName}\n${d.contactPerson} <${d.email}> ${d.mobile}\n\n${d.message || ''}`);
   res.status(201).json({ reference: doc.reference });
 });
@@ -91,7 +91,7 @@ publicRouter.post('/contact-requests', formLimiter, async (req, res) => {
   const parsed = contactSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Please check the form', issues: parsed.error.flatten().fieldErrors });
   const { website, ...d } = parsed.data;
-  const doc = await ContactRequest.create({ ...d, message: cleanHtml(d.message), reference: ref('MSG'), ip: req.ip });
+  const doc = await ContactRequest.create({ ...d, message: cleanText(d.message), reference: ref('MSG'), ip: req.ip });
   notifyAdmin(`New contact message ${doc.reference}`, `${d.name} <${d.email}>\n\n${d.message}`);
   res.status(201).json({ reference: doc.reference });
 });

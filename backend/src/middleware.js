@@ -47,6 +47,24 @@ const SAFE = {
 };
 export const cleanHtml = (s) => sanitizeHtml(String(s ?? ''), SAFE);
 
+// Plain text: strip every tag, then turn the entities sanitize-html adds back into characters so "A & B" stays "A & B".
+// Safe because the frontend only renders these strings as React text nodes (never as HTML).
+const ENT = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&#x27;': "'" };
+export const cleanText = (s) => sanitizeHtml(String(s ?? ''), { allowedTags: [], allowedAttributes: {} }).replace(/&(amp|lt|gt|quot|#39|#x27);/g, (m) => ENT[m]);
+
+// Block style/responsive values are CSS strings rendered through React's style prop; keep only known keys and plain values.
+const STYLE_KEYS = ['bg', 'color', 'align', 'py', 'my', 'font', 'hideDesktop', 'hideTablet', 'hideMobile'];
+const cleanStyle = (st) => {
+  const out = {};
+  for (const k of STYLE_KEYS) {
+    const v = st?.[k];
+    if (typeof v === 'number' && Number.isFinite(v)) out[k] = Math.max(0, Math.min(400, v));
+    else if (typeof v === 'boolean') out[k] = v;
+    else if (typeof v === 'string' && v.length <= 80 && !/[;{}<>\\]|url\(|expression|@import/i.test(v)) out[k] = v;
+  }
+  return out;
+};
+
 // Recursively sanitise string props in blocks. Only the custom_html block (super_admin/admin) keeps raw HTML.
 export function sanitizeBlocks(blocks = [], user) {
   const rawOk = ['super_admin', 'admin'].includes(user.role);
@@ -55,8 +73,10 @@ export function sanitizeBlocks(blocks = [], user) {
     if (b.type === 'custom_html') {
       out.props = { ...b.props, html: rawOk ? String(b.props?.html ?? '') : '' };
     } else {
-      out.props = JSON.parse(JSON.stringify(b.props || {}), (_k, v) => (typeof v === 'string' ? cleanHtml(v) : v));
+      out.props = JSON.parse(JSON.stringify(b.props || {}), (_k, v) => (typeof v === 'string' ? cleanText(v) : v));
     }
+    out.style = cleanStyle(b.style);
+    out.responsive = { tablet: cleanStyle(b.responsive?.tablet), mobile: cleanStyle(b.responsive?.mobile) };
     if (Array.isArray(b.children)) out.children = b.children.map(walk);
     return out;
   };

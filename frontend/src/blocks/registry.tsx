@@ -6,6 +6,8 @@ import { INFOTUTE_BLOCKS } from './infotute';
 
 export type BlockDef = {
   label: string;
+  /** true = can hold child blocks (the inspector offers "Add block inside") */
+  container?: boolean;
   defaults: () => Omit<Block, 'id'>;
   render: (b: Block, renderChildren: (children?: Block[]) => ReactNode) => ReactNode;
 };
@@ -59,6 +61,7 @@ export const BLOCKS: Record<string, BlockDef> = {
   },
   columns: {
     label: 'Columns (2/3, nestable)',
+    container: true,
     defaults: () => ({ type: 'columns', props: { count: 2, gap: 24 }, style: { py: 40 }, children: [] }),
     render: (b, kids) => (
       <div className="mx-auto max-w-6xl px-6">

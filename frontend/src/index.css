@@ -22,3 +22,11 @@ h1, h2, h3, h4 { font-family: var(--font-heading); }
 .btn-pill { display: inline-block; border-radius: 9999px; padding: 14px 40px; font-family: var(--font-heading); font-size: 1.25rem; font-weight: 500; color: #fff; transition: filter .2s, transform .2s; }
 .btn-pill:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .sec-pill { display: inline-block; border-radius: 9999px; background: #71d6c5; color: #fff; font-size: 1.15rem; padding: 6px 20px 7px; margin-bottom: 20px; }
+
+/* Per-device hiding for real visitors (the editor emulates this in JS instead) */
+@media (min-width: 1024px) { [data-hide-desktop='1'] { display: none !important; } }
+@media (min-width: 768px) and (max-width: 1023.98px) { [data-hide-tablet='1'] { display: none !important; } }
+@media (max-width: 767.98px) { [data-hide-mobile='1'] { display: none !important; } }
+
+/* Make room for the editor side panel on wide screens */
+@media (min-width: 1024px) { body.editor-panel-open { padding-right: 360px; } }

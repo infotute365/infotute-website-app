@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import type { BlockDef } from './registry';
 import { Editable as E } from '../editor/Editable';
 import { SafeLink } from '../components/SafeLink';
+import { ContactSection, DemoSection } from '../pages/FormPages';
 
 const T = '/theme/images2';
 const url = (u: string): CSSProperties => ({ backgroundImage: `url(${u})` });
@@ -14,6 +15,16 @@ const CARD_COLORS = ['#3ec7b0', '#e9c325', '#f9875a'];
 const SOFT_COLORS = ['#f9ece1', '#d8f1fb', '#fef6d3'];
 
 export const INFOTUTE_BLOCKS: Record<string, BlockDef> = {
+  it_demo: {
+    label: 'Infotute · Demo request form',
+    defaults: () => ({ type: 'it_demo', props: { submitLabel: 'Submit Request' }, style: {} }),
+    render: (b) => <DemoSection submitLabel={b.props.submitLabel} />,
+  },
+  it_contact: {
+    label: 'Infotute · Contact details & form',
+    defaults: () => ({ type: 'it_contact', props: { showDetails: true, submitLabel: 'Send Message' }, style: {} }),
+    render: (b) => <ContactSection showDetails={b.props.showDetails !== false} submitLabel={b.props.submitLabel} />,
+  },
   it_hero: {
     label: 'Infotute · Hero',
     defaults: () => ({

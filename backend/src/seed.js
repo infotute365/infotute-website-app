@@ -42,11 +42,6 @@ await ensure(WebsiteSettings, { key: 'global' }, {
       hours: 'Monday to Saturday: 9.00am to 6.00pm', whatsapp: '918822343762', mapEmbed: '',
     },
     social: {},
-    demoPage: { heading: 'Request a Demo', intro: '' },
-    contactPage: {
-      heading: 'Contact Us',
-      intro: 'Contact us to experience the power of digital spectrum. We are responsive to your queries and requirements and would always love to hear from you. Infotute is designed for today’s emerging world in managing educational activities and meet up for the needs of future.',
-    },
     externalApps: { erpLogin: '', studentPortal: '', parentPortal: '', teacherPortal: '', adminPortal: '', support: '', docs: '', onboarding: '' },
     analytics: { gaId: '' },
   },
@@ -215,6 +210,17 @@ await page('data-security', 'Data Security', [
     { title: '128–256-bit Encryption', text: 'Data security is our prime concern and we deliver the best option to our application with 128-256-bit encryption. The main difference between 128 and 256-bit encryption algorithms is the length of the secret key that they use. As a result, a brute force attack against an AES-256 key is much harder than against an AES-128 key.' },
     { title: 'Firewall', text: 'We provide a firewall to our application, which helps protect your network by filtering traffic and blocking outsiders from getting unauthorized access to the private data on your computer.' },
   ] }),
+]);
+
+const CONTACT_INTRO = 'Contact us to experience the power of digital spectrum. We are responsive to your queries and requirements and would always love to hear from you. Infotute is designed for today’s emerging world in managing educational activities and meet up for the needs of future.';
+await page('contact', 'Contact Us', [
+  title('Contact Us'),
+  text({ paragraphs: [CONTACT_INTRO] }),
+  B('it_contact', { showDetails: true, submitLabel: 'Send Message' }),
+]);
+await page('demo', 'Request a Demo', [
+  title('Request a Demo', 'Tell us about your institution and we will arrange a walkthrough.'),
+  B('it_demo', { submitLabel: 'Submit Request' }),
 ]);
 
 await page('partner', 'Partner Us', [

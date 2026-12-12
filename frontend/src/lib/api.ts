@@ -11,10 +11,18 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   return data as T;
 }
 
+export type BlockStyle = {
+  bg?: string; color?: string; align?: 'left' | 'center' | 'right';
+  py?: number; my?: number; font?: string;
+  hideDesktop?: boolean; hideTablet?: boolean; hideMobile?: boolean;
+};
+
 export type Block = {
   id: string; type: string;
   props: Record<string, any>;
-  style?: { bg?: string; color?: string; align?: 'left' | 'center' | 'right'; py?: number; px?: number; my?: number; font?: string };
-  responsive?: { tablet?: Block['style']; mobile?: Block['style'] };
+  style?: BlockStyle;
+  responsive?: { tablet?: BlockStyle; mobile?: BlockStyle };
   children?: Block[];
 };
+
+export type PageMeta = { title: string; seo: { title?: string; description?: string; ogImage?: string; canonical?: string; noindex?: boolean } };

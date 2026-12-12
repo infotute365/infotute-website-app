@@ -10,7 +10,7 @@ import {
   User, ROLES, Page, ContentRevision, ErpModule, Feature, InstitutionCategory, PricingPlan,
   Blog, BlogCategory, Testimonial, Media, DemoRequest, ContactRequest, Menu, WebsiteSettings, ActivityLog,
 } from '../models.js';
-import { requireAuth, can, csrfGuard, log, sanitizeBlocks, cleanHtml } from '../middleware.js';
+import { requireAuth, can, csrfGuard, log, sanitizeBlocks, cleanHtml, cleanText } from '../middleware.js';
 
 export const adminRouter = Router();
 adminRouter.use(requireAuth, csrfGuard);
@@ -89,7 +89,10 @@ pages.put('/:id/draft', async (req, res) => {
   if (!p) return res.status(404).json({ error: 'Not found' });
   p.draftBlocks = sanitizeBlocks(body.blocks, req.user);
   if (body.title) p.title = body.title;
-  if (body.seo) p.seo = body.seo;
+  if (body.seo) {
+    const t = (v, n) => (typeof v === 'string' ? cleanText(v).slice(0, n) : undefined);
+    p.seo = { title: t(body.seo.title, 200), description: t(body.seo.description, 400), ogImage: t(body.seo.ogImage, 500), canonical: t(body.seo.canonical, 500), noindex: !!body.seo.noindex };
+  }
   p.updatedBy = req.user._id;
   await p.save();
   log(req, 'save_draft', 'pages', p._id);

@@ -1,8 +1,8 @@
 import { FormEvent, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Helmet } from 'react-helmet-async';
 import { api } from '../lib/api';
 import { useSite } from '../components/SiteLayout';
+import { useEditor } from '../editor/EditorContext';
 
 const input = 'w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20';
 const INSTITUTION_TYPES = ['School', 'College', 'Higher Secondary', 'Coaching Institute', 'Training Centre', 'Educational Group / Chain', 'Other'];
@@ -46,9 +46,9 @@ function useSubmit(endpoint: string) {
 const Honeypot = () => <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />;
 const formData = (e: FormEvent<HTMLFormElement>) => Object.fromEntries(new FormData(e.currentTarget).entries());
 
-export function DemoPage() {
-  const { data } = useSite();
-  const page = data?.settings?.demoPage || {};
+export function DemoSection({ submitLabel = 'Submit Request' }: { submitLabel?: string }) {
+  const ed = useEditor();
+  const editing = ed?.mode === 'edit';
   const modules = useQuery({ queryKey: ['modules'], queryFn: () => api<any[]>('/api/public/modules') });
   const { errors, formError, busy, reference, submit } = useSubmit('/api/public/demo-requests');
   const [picked, setPicked] = useState<string[]>([]);
@@ -56,13 +56,11 @@ export function DemoPage() {
   const onSubmit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); submit({ ...formData(e), modulesOfInterest: picked }); };
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-14">
-      <Helmet><title>{page.seoTitle || 'Request a Demo'}</title></Helmet>
-      <h1 className="text-4xl font-extrabold">{page.heading || 'Request a Demo'}</h1>
-      {page.intro && <p className="mt-3 text-slate-600">{page.intro}</p>}
-      <div className="mt-8">
+    <div className="mx-auto max-w-3xl px-6 py-10">
+      <div>
         {reference ? <Confirmation reference={reference} what="demo request" /> : (
           <form onSubmit={onSubmit} className="relative grid gap-4 md:grid-cols-2" noValidate>
+            <fieldset disabled={editing} className="contents">
             <Honeypot />
             <Field label="Institution Name" required error={errors.institutionName}><input name="institutionName" required maxLength={200} className={input} /></Field>
             <Field label="Contact Person" required error={errors.contactPerson}><input name="contactPerson" required maxLength={120} className={input} /></Field>
@@ -88,7 +86,8 @@ export function DemoPage() {
             )}
             <div className="md:col-span-2"><Field label="Message" error={errors.message}><textarea name="message" rows={4} maxLength={2000} className={input} /></Field></div>
             {formError && <p role="alert" className="text-sm text-red-600 md:col-span-2">{formError}</p>}
-            <div className="md:col-span-2"><button disabled={busy} className="rounded-xl bg-brand px-6 py-3 font-semibold text-white disabled:opacity-60">{busy ? 'Sending…' : 'Submit Request'}</button></div>
+            <div className="md:col-span-2"><button disabled={busy} className="rounded-xl bg-brand px-6 py-3 font-semibold text-white disabled:opacity-60">{busy ? 'Sending…' : submitLabel}</button></div>
+            </fieldset>
           </form>
         )}
       </div>
@@ -99,21 +98,18 @@ export function DemoPage() {
 // Only Google Maps embed URLs are accepted, so CMS content can't frame arbitrary sites.
 const mapOk = (u?: string) => !!u && /^https:\/\/www\.google\.com\/maps\/embed\?/.test(u);
 
-export function ContactPage() {
+export function ContactSection({ showDetails = true, submitLabel = 'Send Message' }: { showDetails?: boolean; submitLabel?: string }) {
+  const ed = useEditor();
+  const editing = ed?.mode === 'edit';
   const { data } = useSite();
-  const s = data?.settings || {};
-  const c = s.contact || {};
-  const page = s.contactPage || {};
+  const c = data?.settings?.contact || {};
   const { errors, formError, busy, reference, submit } = useSubmit('/api/public/contact-requests');
   const wa = (c.whatsapp || '').replace(/\D/g, '');
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-2">
-      <Helmet><title>{page.seoTitle || 'Contact Us'}</title></Helmet>
-      <div>
-        <h1 className="text-4xl font-extrabold">{page.heading || 'Contact Us'}</h1>
-        {page.intro && <p className="mt-3 text-slate-600">{page.intro}</p>}
-        <dl className="mt-6 space-y-3 text-sm">
+    <div className={`mx-auto grid max-w-6xl gap-10 px-6 py-10 ${showDetails ? 'md:grid-cols-2' : 'max-w-3xl'}`}>
+      {showDetails && <div>
+        <dl className="mt-2 space-y-3 text-sm">
           {c.address && <div><dt className="font-semibold">Address</dt><dd className="text-slate-600">{c.address}</dd></div>}
           {(c.phone || c.mobile) && <div><dt className="font-semibold">Phone</dt><dd className="text-slate-600">{[c.phone, c.mobile].filter(Boolean).join(' · ')}</dd></div>}
           {!!c.emails?.length && <div><dt className="font-semibold">Email</dt>{c.emails.map((e: string) => <dd key={e}><a className="text-brand" href={`mailto:${e}`}>{e}</a></dd>)}</div>}
@@ -121,11 +117,12 @@ export function ContactPage() {
         </dl>
         {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block rounded-xl border border-green-600 px-5 py-2.5 text-sm font-semibold text-green-700">Chat on WhatsApp</a>}
         {mapOk(c.mapEmbed) && <iframe title="Map" src={c.mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="mt-6 h-64 w-full rounded-xl2 border-0" />}
-      </div>
+      </div>}
 
       <div>
         {reference ? <Confirmation reference={reference} what="message" /> : (
           <form onSubmit={(e) => { e.preventDefault(); submit(formData(e)); }} className="relative grid gap-4" noValidate>
+            <fieldset disabled={editing} className="contents">
             <Honeypot />
             <Field label="Name" required error={errors.name}><input name="name" required maxLength={120} className={input} /></Field>
             <Field label="Email" required error={errors.email}><input name="email" type="email" required className={input} /></Field>
@@ -133,7 +130,8 @@ export function ContactPage() {
             <Field label="Subject" error={errors.subject}><input name="subject" maxLength={200} className={input} /></Field>
             <Field label="Message" required error={errors.message}><textarea name="message" required rows={5} maxLength={3000} className={input} /></Field>
             {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
-            <div><button disabled={busy} className="rounded-xl bg-brand px-6 py-3 font-semibold text-white disabled:opacity-60">{busy ? 'Sending…' : 'Send Message'}</button></div>
+            <div><button disabled={busy} className="rounded-xl bg-brand px-6 py-3 font-semibold text-white disabled:opacity-60">{busy ? 'Sending…' : submitLabel}</button></div>
+            </fieldset>
           </form>
         )}
       </div>

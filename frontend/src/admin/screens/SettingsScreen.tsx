@@ -24,9 +24,6 @@ const SECTIONS: { title: string; fields: Def[] }[] = [
     { path: 'contact.whatsapp', label: 'WhatsApp number', help: 'Digits with country code, e.g. 918822343762' },
     { path: 'contact.mapEmbed', label: 'Google Maps embed URL', help: 'Google Maps → Share → Embed a map → copy the src="…" URL (must start with https://www.google.com/maps/embed)' } ] },
   { title: 'Social links', fields: ['facebook', 'instagram', 'linkedin', 'x', 'youtube'].map((n) => ({ path: `social.${n}`, label: n[0].toUpperCase() + n.slice(1) })) },
-  { title: 'Demo & contact page text', fields: [
-    { path: 'demoPage.heading', label: 'Demo page heading' }, { path: 'demoPage.intro', label: 'Demo page intro', kind: 'textarea' },
-    { path: 'contactPage.heading', label: 'Contact page heading' }, { path: 'contactPage.intro', label: 'Contact page intro', kind: 'textarea' } ] },
   { title: 'External application URLs', fields: [
     ['erpLogin', 'ERP login'], ['studentPortal', 'Student portal'], ['parentPortal', 'Parent portal'], ['teacherPortal', 'Teacher portal'],
     ['adminPortal', 'Institution administrator login'], ['support', 'Support portal'], ['docs', 'Documentation portal'], ['onboarding', 'Customer onboarding'],
